@@ -43,12 +43,12 @@ const Server: FC<Props> = ({ server, z }) => {
 						<Map />
 					</button>
 				</div>
-				<div className="flex flex-wrap items-center ml-2 gap-2 h-full">
+				<div className="flex flex-wrap xl:flex-nowrap xl:flex-1 min-w-0 items-center ml-2 gap-2 xl:gap-[min(0.5rem,0.75%)] h-full">
 					{[...new Array(slots)].map((_, i) => (
 						<div
 							key={i}
 							className={clsx(
-								"bg-primary/20 backdrop-blur-2xl rounded-box size-4 xl:h-full",
+								"bg-primary/20 backdrop-blur-2xl rounded-box size-4 xl:h-full xl:w-auto xl:flex-1 xl:max-w-4 xl:min-w-0",
 								{ "bg-(--color-primary)!": !!server.players[i] }
 							)}
 						/>
