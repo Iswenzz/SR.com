@@ -4,7 +4,7 @@ import { getPlayerEntries, getPlayers } from "@/libs/players";
 import { getSEO } from "@/libs/seo";
 import { sanitize } from "@/utils";
 
-import Data from "./_components/Data";
+import Profile from "./_components/Profile";
 
 export const revalidate = 3600;
 
@@ -32,18 +32,16 @@ const Players = async ({ params, searchParams }: Props) => {
 	if (players.length && !name && !pbs) notFound();
 
 	return (
-		<section className="relative w-full min-h-screen flex flex-col max-w-7xl mx-auto px-4 sm:px-8 pt-28 pb-20">
-			<Data
-				type={type}
-				name={name}
-				player={player}
-				players={players.map(({ name, player }) => ({ name, player }))}
-				entries={entries}
-				pbs={pbs}
-				wrs={wrs}
-				epics={epics}
-			/>
-		</section>
+		<Profile
+			tab={type === "wrs" || type === "epics" ? type : "pbs"}
+			name={name ?? ""}
+			player={player}
+			players={players.filter(p => p.name.length).map(({ name, player }) => ({ name, player }))}
+			entries={entries}
+			pbs={pbs}
+			wrs={wrs}
+			epics={epics}
+		/>
 	);
 };
 
