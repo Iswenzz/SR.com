@@ -34,13 +34,13 @@ const RootLayout: FC<PropsWithChildren> = ({ children }) => (
 			/>
 			<Client>
 				<Navbar />
-				<main className="relative flex flex-col items-center">
-					<div className="fixed inset-0 overflow-hidden pointer-events-none">
+				<main className="relative isolate flex flex-col items-center">
+					<div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
 						<div className="absolute size-1/2 rounded-full top-20 -right-40 blur-[100px] bg-[conic-gradient(from_2.5rad,var(--color-primary),var(--color-secondary))] opacity-80" />
 						<div className="absolute size-1/2 rounded-full bottom-20 -left-40 blur-[100px] bg-[conic-gradient(from_2.5rad,var(--color-secondary),var(--color-primary))] opacity-60" />
 					</div>
 					<div
-						className="fixed inset-0 pointer-events-none opacity-[0.04]"
+						className="fixed inset-0 -z-10 pointer-events-none opacity-[0.04]"
 						style={{
 							backgroundImage:
 								"repeating-linear-gradient(0deg, transparent, transparent 2px, #fff 2px, #fff 3px)",
