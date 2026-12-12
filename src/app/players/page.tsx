@@ -1,8 +1,11 @@
+import clsx from "clsx";
+
 import { getPBCount, getPlayers, getPlayersCount, getTopPlayers } from "@/libs/players";
 import { getSEO } from "@/libs/seo";
+import { GRADIENT_TEXT } from "@/utils";
 
+import Holders from "./_components/Holders";
 import Search from "./_components/Search";
-import Top from "./_components/Top";
 
 export const revalidate = 3600;
 
@@ -12,50 +15,53 @@ export const metadata = getSEO({
 });
 
 const Players = async () => {
-	const [players, playersCount, pbs, topPlayers] = await Promise.all([
+	const [players, count, pbs, holders] = await Promise.all([
 		getPlayers(),
 		getPlayersCount(),
 		getPBCount(),
 		getTopPlayers()
 	]);
+	const stats = [
+		{ value: count, label: "registered players" },
+		{ value: pbs, label: "personal bests" },
+		{ value: holders.length, label: "record holders" }
+	];
 
 	return (
-		<section className="relative w-full min-h-screen flex flex-col max-w-4xl mx-auto px-8 pt-28 pb-20">
-			<div className="mb-12">
-				<p className="text-xs text-white/50 uppercase tracking-[0.2em] font-medium mb-3">
-					Community
-				</p>
-				<h1 className="text-5xl font-extrabold tracking-tight text-white mb-4">Players</h1>
-				<div className="flex items-center gap-6">
-					<div className="flex items-baseline gap-2">
-						<span className="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-[#5c16c6] to-[#9e12ca]">
-							{playersCount.toLocaleString()}
-						</span>
-						<span className="text-xs text-white/50 uppercase tracking-widest">
-							registered players
+		<section className="relative w-full min-h-screen flex flex-col max-w-5xl px-4 sm:px-8 pt-28 pb-20">
+			<div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-10 items-end mb-12">
+				<div>
+					<div className="flex items-center gap-3 mb-6">
+						<span className="w-8 h-px bg-white/20" />
+						<span className="text-xs text-white/50 uppercase tracking-[0.2em] font-medium">
+							Community
 						</span>
 					</div>
-					<div className="w-px h-4 bg-white/10" />
-					<div className="flex items-baseline gap-2">
-						<span className="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-[#5c16c6] to-[#9e12ca]">
-							{pbs.toLocaleString()}
-						</span>
-						<span className="text-xs text-white/50 uppercase tracking-widest">
-							personal bests
-						</span>
+					<h1 className="text-5xl sm:text-6xl font-extrabold tracking-[-0.04em] text-white mb-6">
+						Players
+					</h1>
+					<div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+						{stats.map(stat => (
+							<div key={stat.label} className="flex items-baseline gap-2">
+								<span className={clsx("text-2xl font-extrabold", GRADIENT_TEXT)}>
+									{stat.value.toLocaleString()}
+								</span>
+								<span className="text-xs text-white/50 uppercase tracking-widest">
+									{stat.label}
+								</span>
+							</div>
+						))}
 					</div>
 				</div>
+				<div className="rounded-2xl border border-white/10 bg-black/20 backdrop-blur-md p-5">
+					<span className="text-xs text-white/50 uppercase tracking-[0.2em]">Find a player</span>
+					<Search
+						players={players.filter(p => p.name.length).map(({ name, player }) => ({ name, player }))}
+						className="pb-0"
+					/>
+				</div>
 			</div>
-			<div className="mb-10 max-w-sm">
-				<Search players={players.map(({ name, player }) => ({ name, player }))} />
-			</div>
-			<div className="mb-4 flex items-center gap-3">
-				<span className="text-xs text-white/50 uppercase tracking-[0.2em] font-medium">
-					World record holders
-				</span>
-				<div className="flex-1 h-px bg-white/[0.05]" />
-			</div>
-			<Top topPlayers={topPlayers} />
+			<Holders holders={holders} />
 		</section>
 	);
 };
