@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getLeaderboard, getMaps, getModes, getWays, isEpic } from "@/libs/leaderboards";
 import { getSEO } from "@/libs/seo";
 
-import Data from "./_components/Data";
+import Board, { RankedEntry } from "./_components/Board";
 
 export const revalidate = 3600;
 
@@ -16,7 +16,7 @@ export const generateMetadata = async ({ params }: Props) => {
 	});
 };
 
-const Leaderboards = async ({ params, searchParams }: Props) => {
+const Leaderboard = async ({ params, searchParams }: Props) => {
 	const { map = "mp_dr_lolz" } = await params;
 	const { mode = "190", way = "normal_0" } = await searchParams;
 
@@ -30,19 +30,24 @@ const Leaderboards = async ({ params, searchParams }: Props) => {
 	// An empty list means the database is unreachable, which should not look like a missing map.
 	if (maps.length && !maps.includes(map)) notFound();
 
+	// Entries arrive sorted by time; equal times share a rank.
+	const ranked = entries.reduce<RankedEntry[]>((acc, entry, i) => {
+		const previous = acc[i - 1];
+		acc.push({ ...entry, rank: previous?.time === entry.time ? previous.rank : i + 1 });
+		return acc;
+	}, []);
+
 	return (
-		<section className="relative w-full min-h-screen flex flex-col max-w-7xl mx-auto px-4 sm:px-8 pt-28 pb-20">
-			<Data
-				map={map}
-				maps={maps}
-				entries={entries}
-				mode={mode}
-				modes={modes}
-				way={way}
-				ways={ways}
-				epic={epic}
-			/>
-		</section>
+		<Board
+			map={map}
+			maps={maps}
+			mode={mode}
+			modes={modes}
+			way={way}
+			ways={ways}
+			epic={epic}
+			entries={ranked}
+		/>
 	);
 };
 
@@ -51,4 +56,4 @@ type Props = {
 	searchParams: Promise<{ mode?: string; way?: string }>;
 };
 
-export default Leaderboards;
+export default Leaderboard;
