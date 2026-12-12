@@ -1,11 +1,14 @@
+import { FC } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import clsx from "clsx";
 
+import { Trophy } from "@/components";
 import { getMaps, getRecentWorldRecords } from "@/libs/leaderboards";
+import { getPBCount } from "@/libs/players";
 import { getSEO } from "@/libs/seo";
-import { getDate, getTime, MODES, sanitize } from "@/utils";
+import { boardHref, formatWay, getDate, getTime, GRADIENT_TEXT, MODES, sanitize } from "@/utils";
 
-import Search from "./_components/Search";
+import Maps from "./_components/Maps";
 
 export const revalidate = 3600;
 
@@ -14,101 +17,114 @@ export const metadata = getSEO({
 	title: "SR Speedrun - Leaderboards"
 });
 
+const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+
+const Divider: FC<{ label: string }> = ({ label }) => (
+	<div className="mb-4 flex items-center gap-3">
+		<span className="text-xs text-white/50 uppercase tracking-[0.2em] font-medium">{label}</span>
+		<div className="flex-1 h-px bg-white/[0.06]" />
+	</div>
+);
+
 const Leaderboards = async () => {
-	const [maps, recentWRs] = await Promise.all([getMaps(), getRecentWorldRecords()]);
+	const [maps, recent, records] = await Promise.all([
+		getMaps(),
+		getRecentWorldRecords(),
+		getPBCount()
+	]);
+	const stats = [
+		{ label: "Maps", value: maps.length.toLocaleString() },
+		{ label: "Modes", value: `${MODES.length}` },
+		{ label: "Records", value: records ? compact.format(records) : "—" }
+	];
 
 	return (
-		<section className="relative w-full min-h-screen flex flex-col max-w-4xl mx-auto px-8 pt-28 pb-20">
-			<div className="mb-12">
-				<p className="text-xs text-white/50 uppercase tracking-[0.2em] font-medium mb-3">
-					Compete
-				</p>
-				<h1 className="text-5xl font-extrabold tracking-tight text-white mb-4">
-					Leaderboards
-				</h1>
-				<div className="flex items-center gap-6">
-					<div className="flex items-baseline gap-2">
-						<span className="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-[#5c16c6] to-[#9e12ca]">
-							{maps.length}
-						</span>
-						<span className="text-xs text-white/50 uppercase tracking-widest">
-							maps available
+		<section className="relative w-full min-h-screen flex flex-col max-w-6xl px-4 sm:px-8 pt-28 pb-20">
+			<div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-10 items-end mb-14">
+				<div>
+					<div className="flex items-center gap-3 mb-6">
+						<span className="w-8 h-px bg-white/20" />
+						<span className="text-sm text-white/50 tracking-[0.2em] uppercase font-medium">
+							Compete
 						</span>
 					</div>
-					<div className="w-px h-4 bg-white/10" />
-					<div className="flex items-baseline gap-2">
-						<span className="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-[#5c16c6] to-[#9e12ca]">
-							{MODES.length}
-						</span>
-						<span className="text-xs text-white/50 uppercase tracking-widest">
-							movement modes
-						</span>
+					<h1 className="text-5xl sm:text-6xl font-extrabold tracking-[-0.04em] text-white">
+						Leaderboards
+					</h1>
+					<p className="text-white/50 max-w-lg leading-relaxed mt-6 border-l-2 border-primary/40 pl-4">
+						Every map has its own leaderboard, split by movement mode and way. Find a map to
+						compare times and download world record demos.
+					</p>
+					<div className="flex flex-wrap gap-2 mt-6">
+						{MODES.map(mode => (
+							<span
+								key={mode}
+								className="px-2.5 py-0.5 rounded-md border border-white/10 bg-black/20 backdrop-blur-md text-xs font-mono text-white/50 tracking-wider"
+							>
+								{mode}
+							</span>
+						))}
 					</div>
 				</div>
-				<p className="text-sm text-white/50 max-w-md leading-relaxed mt-5 border-l-2 border-primary/40 pl-4">
-					Every map has its own leaderboard broken down by movement style and mode. Search
-					for a map below to view rankings, compare times, and download world record
-					demos.
-				</p>
-			</div>
-			<div className="mb-4 flex items-center gap-3">
-				<span className="text-xs text-white/50 uppercase tracking-[0.2em] font-medium">
-					Select a map
-				</span>
-				<div className="flex-1 h-px bg-white/[0.05]" />
-			</div>
-			<Search maps={maps} />
-			<div className="mt-10">
-				<div className="mb-4 flex items-center gap-3">
-					<span className="text-xs text-white/50 uppercase tracking-[0.2em] font-medium">
-						Recent world records
-					</span>
-					<div className="flex-1 h-px bg-white/[0.05]" />
-				</div>
-				<div className="flex flex-col gap-px bg-black/5 rounded-2xl overflow-hidden border border-white/[0.06]">
-					{recentWRs.map((entry, i) => (
-						<Link
-							key={i}
-							href={`/leaderboards/${entry.map}?mode=${entry.mode}&way=${entry.way}`}
-							className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-5 py-3.5 backdrop-blur-sm hover:bg-black/20 transition-colors group"
+				<div className="flex flex-col rounded-2xl border border-white/10 bg-black/20 backdrop-blur-md p-5">
+					{stats.map(stat => (
+						<div
+							key={stat.label}
+							className="flex items-baseline justify-between py-2 border-b border-white/[0.06] last:border-0"
 						>
-							<div className="flex items-center gap-4">
-								<Image
-									src={
-										entry.epic
-											? "/images/trophy_diamond.png"
-											: "/images/trophy_gold.png"
-									}
-									alt={entry.epic ? "Epic World Record" : "World Record"}
-									width={30}
-									height={30}
-									priority
-								/>
-								<span className="font-mono text-xs text-white/50 group-hover:text-white/70 transition-colors">
-									{entry.map}
-								</span>
-							</div>
-							<div className="grid grid-cols-[80px_80px_1fr] sm:grid-cols-[100px_80px_80px_90px_140px] items-center">
-								<span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-primary/15 text-primary border border-primary/20 w-fit">
-									{entry.mode}
-								</span>
-								<span className="hidden sm:inline text-xs text-white/50 font-mono">
-									{entry.way}
-								</span>
-								<span className="font-mono text-sm font-bold text-transparent bg-clip-text bg-gradient-to-br from-[#5c16c6] to-[#9e12ca]">
-									{getTime(entry.time)}
-								</span>
-								<span className="hidden sm:inline text-xs text-white/40 font-mono">
-									{getDate(entry.date)}
-								</span>
-								<span className="text-xs font-semibold text-white/40 group-hover:text-white transition-colors truncate">
-									{sanitize(entry.name)}
-								</span>
-							</div>
-						</Link>
+							<span className="text-sm text-white/50 uppercase tracking-widest">{stat.label}</span>
+							<span className={clsx("text-2xl font-extrabold tracking-tight", GRADIENT_TEXT)}>
+								{stat.value}
+							</span>
+						</div>
 					))}
 				</div>
 			</div>
+
+			<Divider label="Find a map" />
+			<div className="mb-14">
+				<Maps maps={maps} />
+			</div>
+
+			{recent.length > 0 && (
+				<>
+					<Divider label="Recent world records" />
+					<div className="flex flex-col rounded-2xl overflow-hidden border border-white/10 bg-black/20 backdrop-blur-md divide-y divide-white/[0.06]">
+						{recent.map((entry, i) => (
+							<div
+								key={i}
+								className="relative grid grid-cols-[auto_1fr_auto] sm:grid-cols-[auto_1fr_90px_90px_100px_110px] items-center gap-x-4 gap-y-1 px-4 sm:px-5 py-3 hover:bg-black/30"
+							>
+								<Trophy kind={entry.epic ? "diamond" : "gold"} size={30} />
+								<div className="min-w-0">
+									<Link
+										href={boardHref(entry)}
+										className="block font-mono text-sm text-white/80 hover:text-white break-all after:absolute after:inset-0"
+									>
+										{entry.map}
+									</Link>
+									<Link
+										href={`/players/${entry.player}`}
+										className="relative z-10 text-xs text-white/50 hover:text-white truncate"
+									>
+										{sanitize(entry.name)}
+									</Link>
+								</div>
+								<span className="hidden sm:block w-fit px-2 py-0.5 rounded-md text-xs font-semibold bg-primary/15 text-primary border border-primary/20">
+									{entry.mode}
+								</span>
+								<span className="hidden sm:block text-xs text-white/40">{formatWay(entry.way)}</span>
+								<span className="hidden sm:block font-mono text-xs text-white/40">
+									{getDate(entry.date)}
+								</span>
+								<span className={clsx("text-right font-mono text-sm font-bold", GRADIENT_TEXT)}>
+									{getTime(entry.time)}
+								</span>
+							</div>
+						))}
+					</div>
+				</>
+			)}
 		</section>
 	);
 };
