@@ -68,7 +68,7 @@ const Server: FC<Props> = ({ server }) => {
 						{server.players.length}
 						<span className="text-white/30 font-normal text-sm"> / {slots}</span>
 					</span>
-					<div className="tooltip tooltip-bottom" data-tip={copied ? "Copied!" : "Copy IP"}>
+					<div className="tooltip tooltip-left" data-tip={copied ? "Copied!" : "Copy IP"}>
 						<button onClick={copy} className="btn btn-ghost btn-circle btn-sm" aria-label="Copy IP">
 							{copied ? <Check size={16} className="text-success" /> : <Clipboard size={16} />}
 						</button>
