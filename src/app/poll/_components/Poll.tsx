@@ -76,11 +76,8 @@ const Poll: FC<Props> = ({ characters, weapons }) => {
 						key={item.id}
 						item={item}
 						selected={picks.has(item.id)}
-						share={
-							state?.voted && state.voters
-								? (state.counts[item.id] ?? 0) / state.voters
-								: undefined
-						}
+						votes={state?.voted ? (state.counts[item.id] ?? 0) : undefined}
+						voters={state?.voters ?? 0}
 						onClick={() => toggle(item.id)}
 					/>
 				))}
@@ -117,7 +114,7 @@ const Poll: FC<Props> = ({ characters, weapons }) => {
 	);
 };
 
-const Card: FC<CardProps> = ({ item, selected, share, onClick }) => (
+const Card: FC<CardProps> = ({ item, selected, votes, voters, onClick }) => (
 	<button
 		onClick={onClick}
 		aria-pressed={selected}
@@ -160,15 +157,15 @@ const Card: FC<CardProps> = ({ item, selected, share, onClick }) => (
 		>
 			{item.name}
 		</span>
-		{share !== undefined && (
+		{votes !== undefined && (
 			<span className="w-full flex items-center gap-2 text-xs text-white/40">
 				<span className="flex-1 h-1 rounded-full bg-white/10 overflow-hidden">
 					<span
 						className={clsx("block h-full", GRADIENT)}
-						style={{ width: `${share * 100}%` }}
+						style={{ width: `${voters ? (votes / voters) * 100 : 0}%` }}
 					/>
 				</span>
-				{Math.round(share * 100)}%
+				{votes} {votes === 1 ? "vote" : "votes"}
 			</span>
 		)}
 	</button>
@@ -182,7 +179,8 @@ type Props = {
 type CardProps = {
 	item: PollItem;
 	selected: boolean;
-	share?: number;
+	votes?: number;
+	voters: number;
 	onClick: () => void;
 };
 
