@@ -14,9 +14,9 @@
 	"dependencies": {
 		"@headlessui/react": "^2.2.10",
 		"@hookform/resolvers": "^5.4.0",
-		"@next/bundle-analyzer": "^16.3.6",
-		"@prisma/adapter-mariadb": "^7.8.0",
-		"@prisma/client": "^7.8.0",
+		"@next/bundle-analyzer": "^16.5.3",
+		"@prisma/adapter-mariadb": "^7.10.1",
+		"@prisma/client": "^7.10.1",
 		"@tanstack/react-query": "^5.101.0",
 		"@tanstack/react-table": "^8.21.3",
 		"bad-words": "^4.0.0",
@@ -24,34 +24,31 @@
 		"framer-motion": "^12.40.0",
 		"gamedig": "^5.3.3",
 		"lucide-react": "^1.17.0",
-		"next": "^16.3.6",
+		"next": "^16.5.3",
 		"nextjs-toploader": "^3.9.17",
-		"prisma": "^7.8.0",
+		"prisma": "^7.10.1",
 		"react": "^19.2.7",
 		"react-dom": "^19.2.7",
 		"react-hook-form": "^7.77.0",
 		"react-player": "^3.4.0",
 		"server-only": "^0.0.1",
-		"socket.io-client": "^4.8.3",
-		"zod": "^4.4.3"
+		"socket.io-client": "^4.8.4",
+		"zod": "^4.6.7"
 	},
 	"devDependencies": {
-		"@tailwindcss/postcss": "^4.3.0",
+		"@tailwindcss/postcss": "^4.3.5",
 		"@types/gamedig": "^5",
 		"@types/node": "25.9.1",
 		"@types/react": "^19",
 		"@types/react-dom": "^19",
 		"daisyui": "^5.5.20",
-		"eslint": "^10.4.1",
-		"eslint-config-next": "^16.3.6",
+		"eslint": "^9.39.4",
+		"eslint-config-next": "^16.5.3",
 		"eslint-config-prettier": "^10.1.8",
-		"postcss": "^8.5.15",
+		"postcss": "^8.5.35",
 		"prettier": "^3.8.3",
-		"tailwindcss": "^4.3.0",
+		"tailwindcss": "^4.3.5",
 		"typescript": "^6.0.3"
-	},
-	"resolutions": {
-		"eslint": "^9.0.0"
 	},
 	"packageManager": "yarn@4.16.0"
 }

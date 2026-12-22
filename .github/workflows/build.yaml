@@ -23,7 +23,7 @@ jobs:
             - name: Build
               run: |
                   corepack enable
-                  yarn --no-immutable
+                  yarn --immutable
                   yarn prisma:generate
                   yarn build
 
@@ -43,6 +43,6 @@ jobs:
             - name: Lint
               run: |
                   corepack enable
-                  yarn --no-immutable
+                  yarn --immutable
                   yarn prisma:generate
                   yarn lint
