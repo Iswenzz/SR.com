@@ -48,5 +48,17 @@ const parseServer = async (
 	}
 };
 
-export const getServers = async (): Promise<GameServer[]> =>
-	Promise.all(SERVERS.map(({ name, type, host, port }) => parseServer(name, type, host, port)));
+const CACHE_TIME = 10_000;
+let cached: Promise<GameServer[]> | null = null;
+let cachedAt = 0;
+
+// Shared by every visitor, so a busy page asks the game servers no more often than a quiet one.
+export const getServers = async (): Promise<GameServer[]> => {
+	if (!cached || Date.now() - cachedAt > CACHE_TIME) {
+		cachedAt = Date.now();
+		cached = Promise.all(
+			SERVERS.map(({ name, type, host, port }) => parseServer(name, type, host, port))
+		);
+	}
+	return cached;
+};
