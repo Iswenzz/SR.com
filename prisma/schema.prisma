@@ -10,7 +10,7 @@ generator client {
 model Player {
 	id			Int			@id @default(autoincrement())
 	name		String		@db.VarChar(36)
-	player		String		@unique @db.VarChar(36)
+	player		String		@unique(map: "players_UN") @db.VarChar(36)
 	role		String		@default("player") @db.VarChar(20)
 	vip			Int			@default(0)
 	tas			Int			@default(0)
@@ -30,7 +30,9 @@ model Leaderboard {
 	tas		Int			@default(0)
 	date	DateTime	@default(dbgenerated("'2025-01-01 00:00:00'"))
 	@@map("leaderboards")
+	@@unique([player, map, mode, way, tas], map: "leaderboards_player_map_mode_way_tas_key")
 	@@index([map, mode, way, tas, time])
+	@@index([player])
 }
 
 model Epic {
@@ -54,4 +56,6 @@ model PB {
 	run		String		@db.VarChar(36)
 	date	DateTime	@default(dbgenerated("'2025-01-01 00:00:00'"))
 	@@map("pbs")
+	@@unique([player, map, mode, way], map: "pbs_player_map_mode_way_key")
+	@@index([map, player])
 }
