@@ -50,5 +50,10 @@
 		"tailwindcss": "^4.3.5",
 		"typescript": "^6.0.3"
 	},
+	"resolutions": {
+		"effect@npm:3.20.0": "3.22.6",
+		"fast-xml-parser@npm:5.8.0": "5.12.2",
+		"mysql2@npm:3.24.4": "3.27.0"
+	},
 	"packageManager": "yarn@4.16.0"
 }
