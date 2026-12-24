@@ -60,6 +60,7 @@ const Profile: FC<Props> = props => {
 					<Link
 						key={t.id}
 						href={tabHref(player, t.id)}
+						prefetch={false}
 						className={clsx(
 							"flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 rounded-2xl border backdrop-blur-md p-4 sm:p-5 transition-colors",
 							t.id === tab

@@ -105,6 +105,7 @@ const Leaderboards = async () => {
 									</Link>
 									<Link
 										href={`/players/${entry.player}`}
+										prefetch={false}
 										className="relative z-10 text-xs text-white/50 hover:text-white truncate"
 									>
 										{sanitize(entry.name)}

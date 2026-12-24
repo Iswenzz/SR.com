@@ -63,6 +63,7 @@ const Holders: FC<Props> = ({ holders }) => {
 						<Link
 							key={player.player}
 							href={`/players/${player.player}`}
+							prefetch={false}
 							className={clsx(
 								"group flex flex-col gap-4 rounded-2xl border bg-black/20 backdrop-blur-md p-5 hover:bg-black/30 transition-colors",
 								player.rank === 1 ? "border-primary/40" : "border-white/10"
@@ -136,6 +137,7 @@ const Holders: FC<Props> = ({ holders }) => {
 						<Link
 							key={player.player}
 							href={`/players/${player.player}`}
+							prefetch={false}
 							className="group flex items-center gap-4 px-4 py-3 hover:bg-black/30"
 						>
 							<span className="w-8 text-right font-mono text-sm text-white/40">{player.rank}</span>

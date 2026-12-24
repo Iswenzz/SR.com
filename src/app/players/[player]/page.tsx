@@ -8,6 +8,7 @@ import Profile from "./_components/Profile";
 
 export const revalidate = 3600;
 
+// Runs for a prefetched link too and loads the whole profile, so links to a player are not prefetched.
 export const generateMetadata = async ({ params, searchParams }: Props) => {
 	const { player } = await params;
 	const { type } = await searchParams;

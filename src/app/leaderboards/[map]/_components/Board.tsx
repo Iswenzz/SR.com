@@ -131,6 +131,7 @@ const Board: FC<Props> = ({ map, maps, mode, modes, way, ways, epic, entries }) 
 								<div className="min-w-0">
 									<Link
 										href={`/players/${entry.player}`}
+										prefetch={false}
 										className="block truncate font-semibold text-white/85 hover:text-white"
 									>
 										{sanitize(entry.name)}

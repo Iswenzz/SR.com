@@ -34,6 +34,7 @@ const Members = () => {
 					<Link
 						key={player}
 						href={`/players/${player}`}
+						prefetch={false}
 						aria-label={name}
 						className={clsx(
 							"font-extrabold tracking-tight text-white/25 hover:text-white transition-colors",
