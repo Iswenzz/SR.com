@@ -21,16 +21,36 @@ const pick = (headers: Headers, names: string[]) => {
 	return picked;
 };
 
+const ANSWER_TIME = 10_000;
+
 export const GET = async (req: NextRequest) => {
-	const room = req.nextUrl.searchParams.get("room") ?? "";
+	const room = req.nextUrl.searchParams.get("room");
+	if (!room) return NextResponse.json({ error: "Room missing" }, { status: 400 });
 	const headers = pick(req.headers, REQUEST_HEADERS);
 	// fetch would unpack a compressed body, and its length would no longer be the one announced.
 	headers.set("accept-encoding", "identity");
 
-	const response = await fetch(
-		`${process.env.MEDIASYNC_URL}/api/telegram/stream?room=${encodeURIComponent(room)}`,
-		{ headers, signal: req.signal }
-	);
+	// Only the wait for an answer is limited, a video may play for hours.
+	const waiting = new AbortController();
+	const timeout = setTimeout(() => waiting.abort(), ANSWER_TIME);
+	let response: Response;
+	try {
+		response = await fetch(
+			`${process.env.MEDIASYNC_URL}/api/telegram/stream?room=${encodeURIComponent(room)}`,
+			{ headers, signal: AbortSignal.any([req.signal, waiting.signal]) }
+		);
+	} catch (e) {
+		if (!req.signal.aborted) console.error(e);
+		return NextResponse.json({ error: "Stream unavailable" }, { status: 502 });
+	} finally {
+		clearTimeout(timeout);
+	}
+	if (!response.ok) {
+		// What MediaSync writes about its own errors is not for visitors.
+		await response.body?.cancel();
+		const status = response.status < 500 ? response.status : 502;
+		return NextResponse.json({ error: "Stream unavailable" }, { status });
+	}
 	return new NextResponse(response.body, {
 		status: response.status,
 		statusText: response.statusText,
