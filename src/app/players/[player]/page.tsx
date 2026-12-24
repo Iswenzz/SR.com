@@ -28,8 +28,7 @@ const Players = async ({ params, searchParams }: Props) => {
 		getPlayerEntries(type, player),
 		getPlayers()
 	]);
-	// An empty list means the database is unreachable, which should not look like a missing player.
-	if (players.length && !name && !pbs) notFound();
+	if (!name && !pbs) notFound();
 
 	return (
 		<Profile

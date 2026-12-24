@@ -3,8 +3,10 @@ import "server-only";
 import { cache } from "react";
 
 import { Leaderboard, Player, Prisma } from "@/generated/prisma/client";
+import { failed } from "@/libs/failed";
 import { bestTimes } from "@/libs/leaderboards";
 import connectPrisma from "@/libs/prisma";
+import { shared } from "@/libs/shared";
 import { PlayerEntry } from "@/schemas";
 import { MODES } from "@/utils";
 
@@ -48,12 +50,11 @@ export const getPlayerEntries = cache(async (type = "pbs", player = "0") => {
 			epics: epics.length
 		};
 	} catch (e) {
-		console.error(e);
-		return { entries: [], name: undefined, pbs: 0, wrs: 0, epics: 0 };
+		return failed(e, { entries: [], name: undefined, pbs: 0, wrs: 0, epics: 0 });
 	}
 });
 
-export const getPlayers = async (): Promise<Player[]> => {
+export const getPlayers = shared("players", async (): Promise<Player[]> => {
 	try {
 		const prisma = await connectPrisma();
 		const players = await prisma.player.findMany({
@@ -62,12 +63,11 @@ export const getPlayers = async (): Promise<Player[]> => {
 		});
 		return players as Player[];
 	} catch (e) {
-		console.error(e);
-		return [];
+		return failed(e, []);
 	}
-};
+});
 
-export const getPlayersCount = async (): Promise<number> => {
+export const getPlayersCount = shared("playersCount", async (): Promise<number> => {
 	try {
 		const prisma = await connectPrisma();
 		const [{ count }] = await prisma.$queryRaw<{ count: bigint }[]>`
@@ -75,12 +75,11 @@ export const getPlayersCount = async (): Promise<number> => {
 		`;
 		return Number(count);
 	} catch (e) {
-		console.error(e);
-		return 0;
+		return failed(e, 0);
 	}
-};
+});
 
-export const getTopPlayers = async () => {
+export const getTopPlayers = shared("topPlayers", async () => {
 	try {
 		const prisma = await connectPrisma();
 		const rows: {
@@ -111,17 +110,15 @@ export const getTopPlayers = async () => {
 			}))
 			.sort((a, b) => b.epics - a.epics || b.wrs - a.wrs);
 	} catch (e) {
-		console.error(e);
-		return [];
+		return failed(e, []);
 	}
-};
+});
 
-export const getPBCount = async (): Promise<number> => {
+export const getPBCount = shared("pbCount", async (): Promise<number> => {
 	try {
 		const prisma = await connectPrisma();
 		return await prisma.pB.count();
 	} catch (e) {
-		console.error(e);
-		return 0;
+		return failed(e, 0);
 	}
-};
+});

@@ -9,20 +9,17 @@ declare global {
 	var prismaAdapter: PrismaMariaDb;
 }
 
-let prisma: PrismaClient;
-let prismaAdapter: PrismaMariaDb;
-
 const connectPrisma = async () => {
 	if (!process.env.DATABASE_URL) {
 		throw new Error("⚠️ DATABASE_URL missing from .env");
 	}
-	if (prisma || global.prisma) {
-		return prisma || global.prisma;
+	if (global.prisma) {
+		return global.prisma;
 	}
 	try {
 		console.log("✅ Initializing Prisma");
 		const url = new URL(process.env.DATABASE_URL);
-		prismaAdapter = new PrismaMariaDb({
+		global.prismaAdapter = new PrismaMariaDb({
 			host: url.hostname,
 			port: Number(url.port),
 			user: decodeURIComponent(url.username),
@@ -30,16 +27,13 @@ const connectPrisma = async () => {
 			database: url.pathname.slice(1),
 			connectionLimit: 20
 		});
-		prisma = new PrismaClient({ adapter: prismaAdapter });
-		if (process.env.NODE_ENV === "development") {
-			global.prisma = prisma;
-			global.prismaAdapter = prismaAdapter;
-		}
+		// Pages and API routes each load this module, and share one pool only through the global object.
+		global.prisma = new PrismaClient({ adapter: global.prismaAdapter });
 	} catch (e) {
 		console.error(e);
 		throw e;
 	}
-	return prisma;
+	return global.prisma;
 };
 
 export default connectPrisma;

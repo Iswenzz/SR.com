@@ -2,6 +2,7 @@ import "server-only";
 
 import { GameDig } from "gamedig";
 
+import { shared } from "@/libs/shared";
 import { GameServer } from "@/schemas";
 
 const SERVERS = [
@@ -48,17 +49,11 @@ const parseServer = async (
 	}
 };
 
-const CACHE_TIME = 10_000;
-let cached: Promise<GameServer[]> | null = null;
-let cachedAt = 0;
-
-// Shared by every visitor, so a busy page asks the game servers no more often than a quiet one.
-export const getServers = async (): Promise<GameServer[]> => {
-	if (!cached || Date.now() - cachedAt > CACHE_TIME) {
-		cachedAt = Date.now();
-		cached = Promise.all(
+export const getServers = shared(
+	"servers",
+	() =>
+		Promise.all(
 			SERVERS.map(({ name, type, host, port }) => parseServer(name, type, host, port))
-		);
-	}
-	return cached;
-};
+		),
+	10_000
+);

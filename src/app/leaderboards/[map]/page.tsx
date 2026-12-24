@@ -27,8 +27,7 @@ const Leaderboard = async ({ params, searchParams }: Props) => {
 		getWays(map),
 		isEpic(map, mode, way)
 	]);
-	// An empty list means the database is unreachable, which should not look like a missing map.
-	if (maps.length && !maps.includes(map)) notFound();
+	if (!maps.includes(map)) notFound();
 
 	// Entries arrive sorted by time; equal times share a rank.
 	const ranked = entries.reduce<RankedEntry[]>((acc, entry, i) => {

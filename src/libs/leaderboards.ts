@@ -1,7 +1,9 @@
 import "server-only";
 
 import { Leaderboard, Prisma } from "@/generated/prisma/client";
+import { failed } from "@/libs/failed";
 import connectPrisma from "@/libs/prisma";
+import { shared } from "@/libs/shared";
 import { PlayerEntry } from "@/schemas";
 
 // Every board's best time, which the board index answers a board at a time; join it back on the time.
@@ -24,12 +26,11 @@ export const getLeaderboard = async (
 			orderBy: { time: "asc" }
 		});
 	} catch (e) {
-		console.error(e);
-		return [];
+		return failed(e, []);
 	}
 };
 
-export const getRecentWorldRecords = async (): Promise<PlayerEntry[]> => {
+export const getRecentWorldRecords = shared("recent", async (): Promise<PlayerEntry[]> => {
 	try {
 		const prisma = await connectPrisma();
 		const entries: (Leaderboard & { epic: number | bigint })[] = await prisma.$queryRaw`
@@ -44,22 +45,20 @@ export const getRecentWorldRecords = async (): Promise<PlayerEntry[]> => {
 		`;
 		return entries.map(entry => ({ ...entry, epic: Number(entry.epic) === 1 }));
 	} catch (e) {
-		console.error(e);
-		return [];
+		return failed(e, []);
 	}
-};
+});
 
 export const isEpic = async (map = "mp_dr_lolz", mode = "190", way = "normal_0") => {
 	try {
 		const prisma = await connectPrisma();
 		return (await prisma.epic.count({ where: { map, mode, way } })) > 0;
 	} catch (e) {
-		console.error(e);
-		return false;
+		return failed(e, false);
 	}
 };
 
-export const getMaps = async (): Promise<string[]> => {
+export const getMaps = shared("maps", async (): Promise<string[]> => {
 	try {
 		// Prisma's distinct dedupes in memory, after reading the map of every row in the table.
 		const prisma = await connectPrisma();
@@ -68,10 +67,9 @@ export const getMaps = async (): Promise<string[]> => {
 		`;
 		return entries.map(entry => entry.map);
 	} catch (e) {
-		console.error(e);
-		return [];
+		return failed(e, []);
 	}
-};
+});
 
 export const getModes = async (map = "mp_dr_lolz"): Promise<string[]> => {
 	try {
@@ -84,8 +82,7 @@ export const getModes = async (map = "mp_dr_lolz"): Promise<string[]> => {
 		});
 		return entries.map(entry => entry.mode);
 	} catch (e) {
-		console.error(e);
-		return [];
+		return failed(e, []);
 	}
 };
 
@@ -100,7 +97,6 @@ export const getWays = async (map = "mp_dr_lolz"): Promise<string[]> => {
 		});
 		return entries.map(entry => entry.way);
 	} catch (e) {
-		console.error(e);
-		return [];
+		return failed(e, []);
 	}
 };
